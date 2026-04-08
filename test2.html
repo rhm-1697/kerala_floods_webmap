@@ -26,11 +26,13 @@
       "esri/config",
       "esri/Map",
       "esri/views/MapView",
-      "esri/layers/FeatureLayer"
-    ], function(esriConfig, Map, MapView, FeatureLayer) {
+      "esri/layers/FeatureLayer",
+	"esri/widgets/LayerList",
+	"esri/widgets/Expand"
+    ], function(esriConfig, Map, MapView, FeatureLayer, LayerList, Expand) {
 
       // 🔑 API KEY
-      esriConfig.apiKey = "AAPTaG_zENY6BqrBO0P1Mo9T1bg..iXCZkB3PeWbWyfJ_4KbeoHcRVt1qZDGjILjwPF6soJgbLHKhvw8Ej1wZDiMgoZLtk-aYixxnO5sq5WS6WKzqYPpZBdq1lqPfGz3tW1RCHmAwKlnQDUR4X6LrXvYUYkLrs9XDevI00vCZobozqFLm1z_cRgfozl1frka4ySlw35SqK1TlejVyZw7CJAy-_TJ6TLRxlptsPBIO10s8i4mTp7p9xdIAAvThlFiQw4WjTm2JV1C97iG-zHBMIDugUZGZhkSdBWAxlBNa-t_ampu3XOk3AT1_pT8zsKgx";
+      esriConfig.apiKey = "AAPTaPBmdJsNjIdwgKMZzqe5eig..TQgL11OFRgtwi46FmgDHBl1wYMDKTsIb5g3KKJaI0rTx_XeJKFfxeTi9syrCWVeFO3Fi1CZHVKXdleBiXIBZVNTFQe5ADsvk_-GnR2WLYg6LKbeMg0CBxIUY_IoHGSYppgsTdsfkgJKDG5M2xwPWFIHuzgRkYa1uGESoaOHbhnflaaOCyXuX34Megxl5i8NYZngxSbT9vxiWgfsi39U-HMIJgfUpcWzzLnwOruZvNYJS8BbwrDANNpa06cWSdScIgvgzJsz1PhB0Xj3L222JQktelJPzGRAYTws.AT1_0jZkd7cc";
 
       // MAP
       const map = new Map({
@@ -39,33 +41,148 @@
 
       const view = new MapView({
         container: "viewDiv",
-        map: map,
-        center: [76.3, 10.2], // Kerala
-        zoom: 8
+        map: map
+        // 
       });
 
+    // Define a simple renderer and symbol
+    const aoiLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [255, 255, 255, 0],   // no fill
+    outline: {
+      color: [255, 0, 0, 1],
+      width: 2
+    }
+      },
+    };
+
+ // Define a simple renderer and symbol
+    const floodLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [173, 216, 230, 1],   // no fill
+    outline: {
+      color: [173, 216, 230, 1],
+      width: 1
+    }
+      },
+    };
+
+
+// Define a simple renderer and symbol
+    const popLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [0, 0, 0, 1],   // no fill
+    outline: {
+      color: [0, 0, 0, 1],
+      width: 1
+    }
+      },
+    };
+   
+
+// Define a simple renderer and symbol
+    const cropLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [144, 238, 144, 1],   // no fill
+    outline: {
+      color: [144, 238, 144, 1],
+      width: 1
+    }
+      },
+    };
       // =========================
-      // ADD YOUR LAYERS (FIXED)
+      // ADD YOUR LAYERS
       // =========================
 
       const aoiLayer = new FeatureLayer({
-        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/StudyArea/FeatureServer/0"
-      });
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/StudyArea/FeatureServer/0",
+	title:"Study Area",
+	renderer: aoiLayerRenderer     
+
+ 	});
 
       const floodLayer = new FeatureLayer({
-        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/floodExtent/FeatureServer/0"
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/floodExtent/FeatureServer/0",
+	title: "Flood Extent",
+	renderer: floodLayerRenderer,
+	popupTemplate: {
+  title: "Flood Extent",
+
+  content: `
+    <b>Flood Area:</b> {area_ha} hectares<br>
+    <b>Event:</b> {event}<br>
+    <b>Source:</b> {source}
+  `
+}
       });
 
       const popLayer = new FeatureLayer({
-        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/popExposed/FeatureServer/0"
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/popExposed_counts/FeatureServer/0",
+	minScale: 0,     // visible when zoomed OUT
+ 	maxScale: 0,     // visible when zoomed IN
+	title: "Exposed Population",
+	renderer: popLayerRenderer,
+	outFields: ["*"], // 🔥 THIS IS THE FIX
+
+  popupTemplate: {
+    title: "👥 Population Exposure",
+    content: `
+      <b>Population Affected:</b> {_sum}<br>
+      <b>Source:</b> {source}
+    `
+  }
       });
 
       const cropLayer = new FeatureLayer({
-        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/cropExposed/FeatureServer/0"
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/cropExposed_area/FeatureServer/0",
+	minScale: 0,     // visible when zoomed OUT
+ 	maxScale: 0,     // visible when zoomed IN
+	title: "Affected Crops",
+	renderer: cropLayerRenderer,
+	popupTemplate: {
+  title: "🌾 Cropland Impact",
+
+  content: `
+    <b>Cropland Area Affected:</b> {area_ha} hectares<br>
+    <b>Land Cover Class:</b> Cropland<br>
+    <b>Source:</b> {source}
+  `
+}
       });
 
       // ADD TO MAP
-      map.addMany([cropLayer, popLayer, floodLayer, aoiLayer]);
+      map.addMany([floodLayer,cropLayer, popLayer, aoiLayer]);
+
+      // =========================
+      // AUTO ZOOM TO STUDY AREA
+      // =========================
+
+      view.when(() => {
+        floodLayer.when(() => {
+          view.goTo({
+  target: floodLayer.fullExtent,
+  padding: { top: 20, bottom: 20, left: 20, right: 20 }
+});
+        });
+      });
+
+const layerList = new LayerList({ view });
+
+  const expand = new Expand({
+    view: view,
+    content: layerList
+  });
+
+  view.ui.add(expand, "top-right");
+
 
       // =========================
       // DEBUG LOGS

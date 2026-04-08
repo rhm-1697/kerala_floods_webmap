@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "StudyAREA",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ 76.221203802446496, 9.326999776264479 ], [ 76.221203802446496, 9.882154372007131 ], [ 76.612591741899621, 9.882154372007131 ], [ 76.612591741899621, 9.326999776264479 ], [ 76.221203802446496, 9.326999776264479 ] ] ] ] } }
+]
+}

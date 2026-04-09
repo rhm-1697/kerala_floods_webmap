@@ -36,6 +36,7 @@
   gap: 16px;
 }
 
+
  #sidebar h1 {
       font-size: 20px;
       font-weight: 600;
@@ -176,9 +177,8 @@
 @media (max-width: 768px) {
   body {
     flex-direction: column !important;
-    height: auto !important;        /* 🔥 allow content to expand */
-    overflow: auto !important;      /* 🔥 allow scrolling */
-  }
+    height: auto !important;       
+    overflow: auto !important;        }
 
   #sidebar {
     width: 100% !important;
@@ -188,8 +188,45 @@
 
   #viewDiv {
     width: 100% !important;
-    height: 70vh !important;   /* 🔥 give map more space */
+    height: 70vh !important;   
   }
+}
+
+/* FORCE FULL DARK POPUP (ArcGIS Calcite fix) */
+
+.esri-popup__main-container,
+.esri-popup__main-container .esri-popup__content,
+.esri-popup__main-container .esri-popup__header,
+.esri-popup__main-container .esri-popup__footer {
+  background-color: #1a1a2e !important;
+  color: #ffffff !important;
+}
+
+
+.esri-popup__main-container .esri-feature__main-container {
+  background-color: #1a1a2e !important;
+  color: #ffffff !important;
+}
+
+/* Header */
+.esri-popup__header {
+  background-color: #16213e !important;
+  border-bottom: 1px solid #2d2d4e !important;
+}
+
+/* Title */
+.esri-popup__title {
+  color: #ffffff !important;
+}
+
+/* Content text */
+.esri-feature__content {
+  color: #d1d5db !important;
+}
+
+/* Pointer */
+.esri-popup__pointer {
+  fill: #1a1a2e !important;
 }
 
   </style>
@@ -310,7 +347,7 @@
 	center: [76.4, 9.5],
   	scale: 340000,
   	constraints: {
-    	snapToZoom: false }  // 🔥 THIS is the fix
+    	snapToZoom: false }  
       });
 
     // Define a simple renderer and symbol
@@ -331,7 +368,7 @@
       type: "simple",
       symbol: {
         type: "simple-fill",
-        color: [173, 216, 230, 1],   // no fill
+        color: [173, 216, 230, 1],   
     outline: {
       color: [173, 216, 230, 1],
       width: 1
@@ -396,7 +433,7 @@
  	maxScale: 0,     // visible when zoomed IN
 	title: "Exposed Population",
 	renderer: popLayerRenderer,
-	outFields: ["*"], // 🔥 THIS IS THE FIX
+	outFields: ["*"], 
 
   popupTemplate: {
     title: "👥 Population Exposure",
@@ -432,8 +469,9 @@
       // =========================
 
 view.when(() => {
-  zoomToVisibleLayers();   // 🔥 initial auto zoom
+  zoomToVisibleLayers();   // initial auto zoom
 });
+
 
 
 const layerList = new LayerList({ view });
@@ -480,7 +518,7 @@ function zoomToVisibleLayers() {
       btn.classList.add("inactive");
     }
 
-    // 🔥 AUTO RECENTER AFTER TOGGLE
+    //AUTO RECENTER AFTER TOGGLE
     zoomToVisibleLayers();
   });
 }

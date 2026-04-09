@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kerala Flood Web Map</title>
+
+  <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css">
+  <script src="https://js.arcgis.com/4.29/"></script>
+
+  <style>
+
+* {
+  box-sizing: border-box;
+}
+    
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+
+body {
+
+margin: 0;
+  padding: 0;
+
+  display: flex;
+  height: 100vh;  
+}
+
+#sidebar {
+  width: 300px;
+  min-width: 240px;
+  max-width: 35vw;
+	height: 100%;
+  background: #1a1a2e;
+  color: #ffffff;
+  padding: 20px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+	 box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+
+ #sidebar h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+      line-height: 1.4;
+    }
+#sidebar .subtitle {
+      font-size: 16px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+.divider {
+      border: none;
+      border-top: 1px solid #2d2d4e;
+      margin: 0;
+    }
+
+ /* ── STAT CARDS ── */
+
+    .stats-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+ 
+    .stat-card {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      border-left: 3px solid #378ADD;
+    }
+ 
+    .stat-card.green  { border-left-color: #2d8a4e; }
+    .stat-card.orange { border-left-color: #e07b39; }
+ 
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+ 
+    .stat-label {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+ 
+    .stat-source {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+ /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+ 
+    /* ── TOGGLE BUTTONS ── */
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #16213e;
+      border: 1px solid #2d2d4e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s;
+    }
+ 
+    .toggle-btn:hover {
+      background: #1e2a4a;
+    }
+ 
+    .toggle-btn.inactive {
+      opacity: 0.45;
+    }
+ 
+    .toggle-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+ 
+    .toggle-label {
+      font-size: 13px;
+      color: #e5e7eb;
+      flex: 1;
+    }
+ 
+    .toggle-status {
+      font-size: 11px;
+      color: #6b7280;
+    }
+ 
+    /* ── METHOD NOTE ── */
+    .method-box {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 11px;
+      color: #9ca3af;
+      line-height: 1.6;
+    }
+ 
+    .method-box b {
+      color: #d1d5db;
+    }
+ 
+    /* ── FOOTER ── */
+    .footer {
+      font-size: 10px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+
+#viewDiv {
+  flex: 1;
+  width: 100%;
+  min-height: 0;   
+}
+
+
+/* ── MOBILE RESPONSIVENESS ── */
+
+@media (max-width: 768px) {
+  body {
+    flex-direction: column;
+    height: 100vh;
+    align-items: stretch; 
+  }
+
+  #sidebar {
+    width: 100% !important;      /* 👈 force full width */
+    max-width: 100% !important;  /* 👈 override desktop */
+    flex: none;                  /* 👈 IMPORTANT */
+    height: auto;
+    max-height: 40vh;
+	border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+	 overflow-x: hidden;
+  }
+
+
+  #viewDiv {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+	margin: 0;
+  }
+}
+
+/* FORCE FULL DARK POPUP (ArcGIS Calcite fix) */
+
+.esri-popup__main-container,
+.esri-popup__main-container .esri-popup__content,
+.esri-popup__main-container .esri-popup__header,
+.esri-popup__main-container .esri-popup__footer {
+  background-color: #1a1a2e !important;
+  color: #ffffff !important;
+}
+
+
+.esri-popup__main-container .esri-feature__main-container {
+  background-color: #1a1a2e !important;
+  color: #ffffff !important;
+}
+
+/* Header */
+.esri-popup__header {
+  background-color: #16213e !important;
+  border-bottom: 1px solid #2d2d4e !important;
+}
+
+/* Title */
+.esri-popup__title {
+  color: #ffffff !important;
+}
+
+/* Content text */
+.esri-feature__content {
+  color: #d1d5db !important;
+}
+
+/* Pointer */
+.esri-popup__pointer {
+  fill: #1a1a2e !important;
+}
+
+  </style>
+</head>
+
+<body>
+
+<div id="sidebar">
+
+<div>
+<h1>Kerala Flood 2018</h1>
+
+ <div class="subtitle">August 2018 · Idukki &amp; Ernakulam districts</div>
+</div>
+
+ <hr class="divider">
+ 
+    <!-- Key findings -->
+    <div>
+      <p class="section-title", style="font-size:16px;">Key findings</p>
+    </div>
+ 
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">48,282 ha</div>
+        <div class="stat-label">Total area flooded</div>
+        <div class="stat-source">Sentinel-1 SAR · Change detection</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-value">7,75,658</div>
+        <div class="stat-label">People exposed to flooding</div>
+        <div class="stat-source">GHSL P2023A · 100m resolution</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-value">6,825 ha</div>
+        <div class="stat-label">Cropland affected</div>
+        <div class="stat-source">MODIS MCD12Q1 · 500m resolution</div>
+      </div>
+    </div>
+
+<hr class="divider">
+ 
+    <!-- Layer toggles -->
+    <div>
+      <p class="section-title" style="font-size:16px;" >Toggle layers</p>
+    </div>
+ 
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="toggle-btn" id="btn-flood">
+        <div class="toggle-dot" style="background:#add8e6;"></div>
+        <span class="toggle-label">Flood extent</span>
+        <span class="toggle-status" id="status-flood">on</span>
+      </button>
+      <button class="toggle-btn" id="btn-pop">
+        <div class="toggle-dot" style="background:#000000; border: 1px solid #555;"></div>
+        <span class="toggle-label">Exposed population</span>
+        <span class="toggle-status" id="status-pop">on</span>
+      </button>
+      <button class="toggle-btn" id="btn-crop">
+        <div class="toggle-dot" style="background:#90ee90;"></div>
+        <span class="toggle-label">Affected cropland</span>
+        <span class="toggle-status" id="status-crop">on</span>
+      </button>
+      <button class="toggle-btn" id="btn-aoi">
+        <div class="toggle-dot" style="background:transparent; border:1px solid #a9a9a9;"></div>
+        <span class="toggle-label">Study area boundary</span>
+        <span class="toggle-status" id="status-aoi">on</span>
+      </button>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- Method -->
+    <div>
+      <p class="section-title" style="font-size:16px;">Methodology</p>
+    </div>
+ 
+    <div class="method-box">
+      <b>SAR change detection</b> using Sentinel-1 GRD imagery (VH polarisation).
+      Pre-flood: March 2018. Post-flood: August 2018.
+      Difference threshold: 1.25. Permanent water bodies masked using
+      JRC GSW v1.4. Slopes &gt;5° excluded using NASADEM.
+    </div>
+ 
+    <hr class="divider">
+ 
+    <div class="footer">
+      Analysis: R. Madhukumar · University of Manchester 2023<br>
+      Data: Copernicus Sentinel-1, JRC, GHSL, MODIS<br>
+      Built with ArcGIS Maps SDK for JavaScript
+    </div>
+
+</div>
+ 
+   <div id="viewDiv"></div>
+
+  <script>
+    require([
+      "esri/config",
+      "esri/Map",
+      "esri/views/MapView",
+      "esri/layers/FeatureLayer",
+	"esri/widgets/LayerList",
+	"esri/widgets/Expand"
+    ], function(esriConfig, Map, MapView, FeatureLayer, LayerList, Expand) {
+
+      // 🔑 API KEY
+      esriConfig.apiKey = "AAPTaPBmdJsNjIdwgKMZzqe5eig..TQgL11OFRgtwi46FmgDHBl1wYMDKTsIb5g3KKJaI0rTx_XeJKFfxeTi9syrCWVeFO3Fi1CZHVKXdleBiXIBZVNTFQe5ADsvk_-GnR2WLYg6LKbeMg0CBxIUY_IoHGSYppgsTdsfkgJKDG5M2xwPWFIHuzgRkYa1uGESoaOHbhnflaaOCyXuX34Megxl5i8NYZngxSbT9vxiWgfsi39U-HMIJgfUpcWzzLnwOruZvNYJS8BbwrDANNpa06cWSdScIgvgzJsz1PhB0Xj3L222JQktelJPzGRAYTws.AT1_0jZkd7cc";
+
+      // MAP
+      const map = new Map({
+        basemap: "gray-vector"
+      });
+
+      const view = new MapView({
+        container: "viewDiv",
+        map: map,        
+	center: [76.4, 9.5],
+  	scale: 340000,
+  	constraints: {
+    	snapToZoom: false }  
+      });
+
+    // Define a simple renderer and symbol
+    const aoiLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [255, 255, 255, 0],   // no fill
+    outline: {
+      color: [169, 169, 169, 1],
+      width: 1.5
+    }
+      },
+    };
+
+ // Define a simple renderer and symbol
+    const floodLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [173, 216, 230, 1],   
+    outline: {
+      color: [173, 216, 230, 1],
+      width: 1
+    }
+      },
+    };
+
+
+// Define a simple renderer and symbol
+    const popLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [0, 0, 0, 1],   
+    outline: {
+      color: null    }
+      },
+    };
+   
+
+// Define a simple renderer and symbol
+    const cropLayerRenderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: [144, 238, 144, 1],   
+    outline: {
+      color: [144, 238, 144, 1],
+      width: 1
+    }
+      },
+    };
+      // =========================
+      // ADD YOUR LAYERS
+      // =========================
+
+      const aoiLayer = new FeatureLayer({
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/StudyArea/FeatureServer/0",
+	title:"Study Area",
+	renderer: aoiLayerRenderer     
+
+ 	});
+
+      const floodLayer = new FeatureLayer({
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/floodExtent/FeatureServer/0",
+	title: "Flood Extent",
+	renderer: floodLayerRenderer,
+	popupTemplate: {
+  title: "Flood Extent",
+
+  content: `
+    <b>Flood Area:</b> {area_ha} hectares<br>
+    <b>Event:</b> {event}<br>
+    <b>Source:</b> {source}
+  `
+}
+      });
+
+      const popLayer = new FeatureLayer({
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/popExposed_counts/FeatureServer/0",
+	minScale: 0,     // visible when zoomed OUT
+ 	maxScale: 0,     // visible when zoomed IN
+	title: "Exposed Population",
+	renderer: popLayerRenderer,
+	outFields: ["*"], 
+
+  popupTemplate: {
+    title: "👥 Population Exposure",
+    content: `
+      <b>Population Affected:</b> {_sum}<br>
+      <b>Source:</b> {source}
+    `
+  }
+      });
+
+      const cropLayer = new FeatureLayer({
+        url: "https://services5.arcgis.com/kqKgzn6gaRk6jCN9/arcgis/rest/services/cropExposed_area/FeatureServer/0",
+	minScale: 0,     // visible when zoomed OUT
+ 	maxScale: 0,     // visible when zoomed IN
+	title: "Affected Crops",
+	renderer: cropLayerRenderer,
+	popupTemplate: {
+  title: "🌾 Cropland Impact",
+
+  content: `
+    <b>Cropland Area Affected:</b> {area_ha} hectares<br>
+    <b>Land Cover Class:</b> Cropland<br>
+    <b>Source:</b> {source}
+  `
+}
+      });
+
+      // ADD TO MAP
+      map.addMany([floodLayer,cropLayer, popLayer, aoiLayer]);
+
+      // =========================
+      // AUTO ZOOM TO STUDY AREA
+      // =========================
+
+view.when(() => {
+  zoomToVisibleLayers();   // initial auto zoom
+});
+
+
+const layerList = new LayerList({ view });
+
+  const expand = new Expand({
+    view: view,
+    content: layerList
+  });
+
+  view.ui.add(expand, "top-right");
+
+
+function zoomToVisibleLayers() {
+  const layers = [floodLayer, popLayer, cropLayer].filter(l => l.visible);
+
+  if (layers.length === 0) return;
+
+  Promise.all(layers.map(l => l.queryExtent())).then(results => {
+    let extent = results[0].extent;
+
+    for (let i = 1; i < results.length; i++) {
+      extent = extent.union(results[i].extent);
+    }
+
+    view.goTo(extent.expand(1.2), {
+      duration: 2000
+    });
+  });
+}
+
+ // ── SIDEBAR TOGGLE BUTTONS ──────────────────────────
+ 
+      function setupToggle(btnId, statusId, layer) {
+  const btn    = document.getElementById(btnId);
+  const status = document.getElementById(statusId);
+
+  btn.addEventListener("click", function () {
+    layer.visible = !layer.visible;
+
+    if (layer.visible) {
+      status.textContent = "on";
+      btn.classList.remove("inactive");
+    } else {
+      status.textContent = "off";
+      btn.classList.add("inactive");
+    }
+
+    //AUTO RECENTER AFTER TOGGLE
+    zoomToVisibleLayers();
+  });
+}
+ 
+      view.when(() => {
+        setupToggle("btn-flood", "status-flood", floodLayer);
+        setupToggle("btn-pop",   "status-pop",   popLayer);
+        setupToggle("btn-crop",  "status-crop",  cropLayer);
+        setupToggle("btn-aoi",   "status-aoi",   aoiLayer);
+      });
+
+
+      // =========================
+      // DEBUG LOGS
+      // =========================
+
+      [aoiLayer, floodLayer, popLayer, cropLayer].forEach(layer => {
+        layer.when(() => {
+          console.log(layer.title + " loaded");
+        }).catch(err => {
+          console.error(layer.title + " failed:", err);
+        });
+      });
+
+    });
+  </script>
+</body>
+</html>

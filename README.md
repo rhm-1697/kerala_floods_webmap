@@ -1,6 +1,6 @@
 # 🌊 Kerala Flood 2018 Web Map
 
-An interactive web-based GIS application visualising the impacts of the 2018 Kerala floods, focusing on Idukki and Ernakulam districts. The app integrates satellite-derived flood extent, exposed population, and affected cropland layers using the ArcGIS Maps SDK for JavaScript.
+An interactive web-based GIS application visualising the impacts of the 2018 Kerala floods, focusing on central Kerala (parts of Alappuzha, Kottayam and Ernakulam districts). The app integrates satellite-derived flood extent, exposed population, and affected cropland layers using the ArcGIS Maps SDK for JavaScript.
 
 ---
 
@@ -39,18 +39,18 @@ An interactive web-based GIS application visualising the impacts of the 2018 Ker
 - **GHSL (Global Human Settlement Layer)** – Population exposure
 - **MODIS MCD12Q1** – Land cover / cropland
 - **JRC Global Surface Water**
-- **NASADEM** – Terrain masking
+- **HydroSHEDS DEM** – Terrain (slope) masking
 
 ---
 
 ## ⚙️ Methodology
 
-Flood extent was derived using SAR change detection:
+Flood extent was derived using SAR change detection in Google Earth Engine, adapted from the UN-SPIDER Recommended Practice script:
 - Pre-flood imagery: March 2018  
 - Post-flood imagery: August 2018  
-- Threshold-based classification (difference > 1.25)  
+- Ratio of post- to pre-flood images (in dB) thresholded at 1.25  
 - Permanent water bodies masked using JRC GSW  
-- Slopes > 5° excluded using NASADEM  
+- Slopes > 5° excluded using the HydroSHEDS DEM  
 
 Population and cropland exposure were calculated by overlaying flood extent with respective datasets.
 
